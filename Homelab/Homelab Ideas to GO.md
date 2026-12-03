@@ -3,6 +3,7 @@ https://community-scripts.org/
 https://terminal-apps.dev/
 
 
+
 ### Good
 Gotify
 Uptime Kuma
@@ -17,6 +18,7 @@ Grafana
 OpenMediaVault
 URL Shortener
 Netbird
+Setup Homarr homepage
 
 ### Gotta Explore
 Kiri (Docker container ecosystem)

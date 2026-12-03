@@ -21,7 +21,6 @@
 	- DB Group Commit - for a lot of http requests, they are saved in queue, made a batch, then less no of sql queries is done for the whole batch, instead of running query for every single request
 	- Quorum
 	- Leader and Follower
-	- Write-ahead Log
 	- LSM Trees
 	- CPU Caches and Cache Locality
 	- TCP Handshake and Connection Teardown
@@ -53,7 +52,6 @@
 	- Unix Pipes and Signals
 	- TLS Handshake
 	- JWT vs Sessions
-	- CORS
 	- SQL Injection and Prepared Statements
 	- Password Hashing: Argon2 and bcrypt
 	- MVCC
@@ -61,12 +59,15 @@
 	- Raft Consensus: The Big Picture
 	- Eventual Consistency
 	- Understand why replicas can temporarily disagree.
+	- Thundering Herd
 ### Running
-- DBMS PGSQL
+- DBMS + PGSQL
 
 ### Discrete Topics Known
 - System Design -
 	- Idempotency
+	- CORS
+	- Write-ahead Log
 	- Consistent Hashing
 	- Circuit Breaker
 	- Bloom Filter

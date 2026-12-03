@@ -1,6 +1,6 @@
 i had an old laptop, i booted linux into it, learnt a good amount of linux commands, had a good grip on it, and started running services on it, like music player, file-server, gotify notification server, monitoring system using uptime kuma and glances,
 
-hosted music player is used by everyone in the house,
+hosted music player is used by me
 
 file server too
 

@@ -1,510 +1,278 @@
-`rclone` is much more than a Google Drive client—it's essentially a universal cloud filesystem. Below are the commands you'll actually use in practice, grouped by category.
+## 1. What is Rclone?
+
+Rclone ("rsync for cloud storage") is a command-line program to manage files on cloud storage. It syncs, copies, moves, mounts, and manages data across local disks, network storage, and 70+ cloud providers — all through one unified interface.
+
+- Written in Go, single static binary, cross-platform (Linux, macOS, Windows, BSD, Android via Termux).
+- Open source, actively maintained.
+- Often called "the Swiss Army knife of cloud storage."
 
 ---
 
-# 1. General
+## 2. How It Works
 
-Check version
+- Rclone treats every storage backend (local disk, S3 bucket, Google Drive, FTP server, etc.) as a **"remote"**.
+- Each remote is configured once (auth, endpoint, options) and saved in a config file (`rclone.conf`).
+- Commands operate on paths in the form `remote:path/to/folder`.
+- Under the hood, rclone talks to each service's native API (not a generic protocol), so it can use provider-specific features (server-side copy, chunked uploads, etc.) for speed and reliability.
+- For syncing, it compares file **size + modification time** (or checksum, depending on backend) to decide what needs uploading/downloading/deleting — similar to `rsync`, but stateless per run (no persistent delta database by default).
+- Supports **encryption**, **compression**, **caching**, **chunking**, and **union/combine** as special "wrapper" remotes that sit on top of real remotes.
+- Can **mount** a remote as a local filesystem (via FUSE/WinFsp) so any app can read/write cloud storage like a normal drive.
+- Has a built-in **HTTP/WebDAV/FTP/SFTP server mode** to re-serve a remote to other clients.
 
+---
+
+## 3. Supported Services (70+)
+
+Categories and examples:
+
+|Category|Examples|
+|---|---|
+|Major cloud drives|Google Drive, OneDrive, Dropbox, Box, pCloud, Mega|
+|Object storage (S3-compatible)|AWS S3, Backblaze B2, Wasabi, MinIO, Cloudflare R2, DigitalOcean Spaces, Storj|
+|Enterprise/other cloud|Azure Blob/Files, Google Cloud Storage, Oracle Object Storage, Alibaba OSS, IBM COS|
+|Protocols|SFTP, FTP, WebDAV, SMB/CIFS, HDFS|
+|Self-hosted / NAS|Nextcloud, ownCloud, Synology (via WebDAV/SFTP)|
+|Local & special|Local disk, in-memory, "crypt" (encryption wrapper), "cache", "union", "combine", "chunker", "compress"|
+|Others|Yandex Disk, Mail.ru, Jottacloud, Koofr, Seafile, Zoho WorkDrive, Citrix ShareFile, HiDrive, Uptobox, Premiumize, put.io|
+
+Full current list: `rclone config providers` or the [rclone docs](https://rclone.org/overview/).
+
+---
+
+## 4. Installation
+
+**Linux/macOS (official script):**
+
+```bash
+sudo -v ; curl https://rclone.org/install.sh | sudo bash
 ```
+
+**Windows:** download the zip from rclone.org and add to PATH, or `winget install Rclone.Rclone`.
+
+**Package managers:**
+
+```bash
+# Debian/Ubuntu
+sudo apt install rclone
+
+# macOS
+brew install rclone
+
+# Termux (Android)
+pkg install rclone
+```
+
+Check version:
+
+```bash
 rclone version
 ```
 
-List configured remotes
+---
 
-```
-rclone listremotes
-```
+## 5. Setup / Configuration
 
-Show config file location
+### 5.1 Interactive config (easiest)
 
-```
-rclone config file
-```
-
-Configure remotes
-
-```
+```bash
 rclone config
 ```
 
----
+Walks you through: name the remote → pick storage type (number from list) → enter client ID/secret (optional, uses rclone's own by default) → authorize (opens browser for OAuth, or gives a link to paste on a headless server) → save.
 
-# 2. Listing Files
+Config saved at:
 
-List files with size
+- Linux/macOS: `~/.config/rclone/rclone.conf`
+- Windows: `%APPDATA%\rclone\rclone.conf`
 
-```
-rclone ls gdrive:
-```
+### 5.2 Headless / remote server setup
 
-List only names
+Since OAuth needs a browser:
 
-```
-rclone lsf gdrive:
-```
-
-List directories
-
-```
-rclone lsd gdrive:
+```bash
+# On the remote (headless) machine
+rclone authorize "drive"
 ```
 
-Recursive tree
+Or configure on your local machine, then copy the `rclone.conf` file to the server, or use `rclone config` and paste the auth URL output into a browser on any device, then paste the resulting code back.
 
-```
-rclone tree gdrive:
-```
+### 5.3 Manually via command line (no prompts)
 
-Long listing
-
-```
-rclone lsl gdrive:
+```bash
+rclone config create mydrive drive
+rclone config create mys3 s3 provider=AWS access_key_id=XXX secret_access_key=YYY region=us-east-1
 ```
 
----
+### 5.4 Encrypting the config file (optional, recommended for shared machines)
 
-# 3. Information
-
-Storage usage
-
-```
-rclone about gdrive:
+```bash
+rclone config
+# choose "Set configuration password"
 ```
 
-Disk usage
+### 5.5 Listing / checking remotes
 
-```
-rclone size gdrive:
-```
-
-Hashes
-
-```
-rclone md5sum gdrive:
-```
-
-```
-rclone sha1sum gdrive:
+```bash
+rclone listremotes
+rclone config show
+rclone config dump   # JSON view
 ```
 
 ---
 
-# 4. Copying
+## 6. Useful Commands
 
-Local → Drive
+### Basic file operations
 
-```
-rclone copy D:\Photos gdrive:Photos
-```
+```bash
+rclone ls remote:path            # list files with size
+rclone lsd remote:path           # list directories only
+rclone lsl remote:path           # list with size, date, time
+rclone tree remote:path          # tree view
 
-Drive → Local
+rclone copy source:path dest:path     # copy (won't delete extra files at dest)
+rclone sync source:path dest:path     # make dest identical to source (DELETES extra files at dest!)
+rclone move source:path dest:path     # move (deletes from source after copy)
+rclone copyto source:file dest:file   # copy single file
+rclone moveto source:file dest:file   # move single file
 
-```
-rclone copy gdrive:Photos D:\Photos
-```
-
-Drive → Drive
-
-```
-rclone copy gdrive:Docs gdrive2:Docs
-```
-
-Show progress
-
-```
-rclone copy D:\Data gdrive:Backup -P
+rclone mkdir remote:path/newfolder
+rclone rmdir remote:path/folder       # remove empty dir
+rclone purge remote:path/folder       # remove dir AND contents (careful!)
+rclone delete remote:path             # delete files matching path/filters
+rclone deletefile remote:file         # delete a single file
 ```
 
-Verbose
+### Checking & comparing
 
-```
-rclone copy . gdrive:test -vv
-```
-
-Dry run
-
-```
-rclone copy . gdrive:test --dry-run
+```bash
+rclone check source:path dest:path    # verify files match (checksum/size)
+rclone size remote:path               # total size + file count
+rclone dedupe remote:path             # find/handle duplicate files
 ```
 
----
+### Sync essentials (safe usage)
 
-# 5. Sync
-
-Mirror local to cloud
-
-```
-rclone sync D:\Projects gdrive:Projects
-```
-
-Mirror cloud to local
-
-```
-rclone sync gdrive:Projects D:\Projects
+```bash
+rclone sync source:path dest:path --dry-run     # ALWAYS test first!
+rclone sync source:path dest:path -v            # verbose
+rclone sync source:path dest:path --progress    # live progress bar
+rclone sync source:path dest:path --backup-dir=remote:backup   # keep deleted/changed files instead of losing them
 ```
 
-Dry run
+### Mounting as a local drive
 
-```
-rclone sync . gdrive:test --dry-run
-```
-
-**Difference**
-
-`copy`
-
-- Never deletes destination files
-
-`sync`
-
-- Makes destination identical to source
-
----
-
-# 6. Move
-
-Move files
-
-```
-rclone move D:\Videos gdrive:Videos
+```bash
+rclone mount remote:path /path/to/mountpoint --vfs-cache-mode writes
+# Windows example:
+rclone mount gdrive: X: --vfs-cache-mode writes
 ```
 
-Move only empty directories
+### Serving a remote to others
 
-```
-rclone move . gdrive:test --delete-empty-src-dirs
-```
-
----
-
-# 7. Delete
-
-Delete files
-
-```
-rclone delete gdrive:Old
+```bash
+rclone serve http remote:path --addr :8080
+rclone serve webdav remote:path --addr :8081
+rclone serve sftp remote:path --addr :2022
 ```
 
-Delete directory
+### Bandwidth & performance tuning
 
-```
-rclone purge gdrive:Old
-```
-
-Delete empty dirs
-
-```
-rclone rmdirs gdrive:
+```bash
+rclone sync src: dst: --bwlimit 5M              # limit to 5 MB/s
+rclone sync src: dst: --transfers 8             # parallel file transfers (default 4)
+rclone sync src: dst: --checkers 16             # parallel checks
+rclone sync src: dst: --fast-list               # fewer API calls, more memory (good for S3/GCS/B2)
 ```
 
-Delete one file
+### Filtering
 
+```bash
+rclone sync src: dst: --exclude "*.tmp"
+rclone sync src: dst: --include "*.jpg"
+rclone sync src: dst: --max-size 100M
+rclone sync src: dst: --min-age 1d
+rclone sync src: dst: --filter-from filters.txt
 ```
-rclone deletefile gdrive:test.txt
+
+### Encryption (crypt remote)
+
+```bash
+rclone config   # create a "crypt" remote pointing at an existing remote
+rclone copy localfolder cryptedremote:path   # transparently encrypts on upload
+```
+
+### Automation
+
+```bash
+rclone sync src: dst: --log-file=/var/log/rclone.log --log-level INFO
+crontab -e
+# 0 * * * * rclone sync /home/user/docs remote:backup/docs --log-file=/home/user/rclone.log
+```
+
+### Config management
+
+```bash
+rclone config show remotename
+rclone config delete remotename
+rclone obscure password        # encode a password for use in config files/scripts
+```
+
+### Web GUI (built-in, optional)
+
+```bash
+rclone rcd --rc-web-gui
 ```
 
 ---
 
-# 8. Create Directories
+## 7. Common Use Cases
 
-```
-rclone mkdir gdrive:Projects
-```
-
----
-
-# 9. Copy Single File
-
-```
-rclone copyto report.pdf gdrive:Reports/report.pdf
-```
-
-Cloud to local
-
-```
-rclone copyto gdrive:Reports/report.pdf report.pdf
-```
+- **Cloud-to-cloud backup**: `rclone sync gdrive:Photos b2:photo-backup`
+- **Local backup to cloud**: `rclone sync ~/Documents onedrive:Backups/Documents --backup-dir onedrive:Backups/Old`
+- **Mounting Google Drive as a drive letter/folder** for everyday use.
+- **Migrating between providers** without downloading to a local machine first (server-side/direct transfer where supported).
+- **Encrypted cloud storage** using a crypt remote on top of any provider.
+- **Self-hosted NAS ↔ cloud sync** for offsite backup (great for homelab setups).
+- **Deduplicating** a messy Drive/Dropbox folder.
 
 ---
 
-# 10. Move Single File
-
-```
-rclone moveto notes.txt gdrive:Notes/notes.txt
-```
-
----
-
-# 11. Rename
-
-```
-rclone moveto gdrive:old.txt gdrive:new.txt
-```
-
----
-
-# 12. Mount
-
-Mount as drive
-
-```
-rclone mount gdrive: X:
-```
-
-Read only
-
-```
-rclone mount gdrive: X: --read-only
-```
-
----
-
-# 13. Serve
-
-HTTP server
-
-```
-rclone serve http gdrive:
-```
-
-WebDAV
-
-```
-rclone serve webdav gdrive:
-```
-
-FTP
-
-```
-rclone serve ftp gdrive:
-```
-
-SFTP
-
-```
-rclone serve sftp gdrive:
-```
-
----
-
-# 14. Check
-
-Verify local and cloud
-
-```
-rclone check D:\Photos gdrive:Photos
-```
-
-Download differences
-
-```
-rclone check D:\Photos gdrive:Photos --download
-```
-
----
-
-# 15. Crypt
-
-Encrypt filenames
-
-```
-rclone cryptcheck encrypted: local:
-```
-
----
-
-# 16. Filters
-
-Include
-
-```
-rclone copy . gdrive:Backup --include "*.jpg"
-```
-
-Exclude
-
-```
-rclone copy . gdrive:Backup --exclude "*.tmp"
-```
-
-Only PDFs
-
-```
-rclone copy . gdrive:Backup --include "*.pdf"
-```
-
-Multiple
-
-```
-rclone copy . gdrive:Backup --include "*.jpg" --include "*.png"
-```
-
----
-
-# 17. Transfer Limits
-
-Limit bandwidth
-
-```
-rclone copy . gdrive:Backup --bwlimit 5M
-```
-
-Transfers
-
-```
-rclone copy . gdrive:Backup --transfers 8
-```
-
-Checkers
-
-```
-rclone copy . gdrive:Backup --checkers 16
-```
-
----
-
-# 18. Logging
-
-Log file
-
-```
-rclone sync . gdrive:test --log-file rclone.log
-```
-
-Debug
-
-```
-rclone sync . gdrive:test -vv
-```
-
-Stats
-
-```
-rclone sync . gdrive:test --stats 2s
-```
-
----
-
-# 19. Remote Control (RC)
-
-Start API server
-
-```
-rclone rcd
-```
-
-Useful for automation.
-
----
-
-# 20. Backend-Specific Commands
-
-Google Drive cleanup
-
-```
-rclone cleanup gdrive:
-```
-
-Empty trash
-
-```
-rclone backend cleanup gdrive:
-```
-
----
-
-# 21. Bisync (Two-Way Sync)
-
-Keep both locations synchronized
-
-```
-rclone bisync D:\Notes gdrive:Notes
-```
-
-This is much safer than trying to alternate `sync` in both directions. It's ideal if you edit files on both your PC and Drive.
-
----
-
-# 22. Backend Utilities
-
-Show backend features
-
-```
-rclone backend features gdrive:
-```
-
-Backend-specific commands
-
-```
-rclone backend
-```
-
----
-
-# 23. Useful Flags
+## 8. Key Flags Cheat Sheet
 
 |Flag|Purpose|
 |---|---|
-|`-P`|Progress bar|
-|`-v`|Verbose|
-|`-vv`|Debug|
-|`--dry-run`|Simulate only|
-|`--stats=2s`|Update stats every 2 seconds|
-|`--checksum`|Compare hashes instead of size/time|
-|`--ignore-existing`|Skip existing files|
-|`--update`|Copy only newer files|
-|`--fast-list`|Faster listing (supported backends)|
-|`--transfers=N`|Parallel transfers|
-|`--checkers=N`|Parallel checks|
-|`--bwlimit=10M`|Bandwidth limit|
-|`--max-age=7d`|Files newer than 7 days|
-|`--min-age=1h`|Files older than 1 hour|
-|`--max-size=100M`|Limit by file size|
-|`--min-size=10K`|Ignore tiny files|
+|`--dry-run`|Preview changes without applying|
+|`-v` / `-vv`|Verbose / extra verbose logging|
+|`--progress`|Live transfer progress|
+|`--transfers N`|Parallel transfers|
+|`--checkers N`|Parallel file checks|
+|`--bwlimit`|Bandwidth cap|
+|`--exclude` / `--include`|Filter files|
+|`--min-size` / `--max-size`|Size filters|
+|`--max-age` / `--min-age`|Date filters|
+|`--vfs-cache-mode`|Caching behavior for `mount`|
+|`--fast-list`|Reduce API calls (uses more RAM)|
+|`--backup-dir`|Preserve overwritten/deleted files|
+|`--config`|Use a specific config file path|
 
 ---
 
-# 24. My Most-Used Commands
+## 9. Tips & Gotchas
 
-```
-rclone ls remote:
+- `sync` is destructive on the destination — always `--dry-run` first.
+- `copy` is non-destructive — safer default for backups.
+- Rclone doesn't do continuous/real-time sync natively — pair with `cron`/systemd timers, or use `rclone bisync` for two-way sync, or `rclone mount` for live-feel access.
+- `rclone bisync` (bidirectional sync) is separate from `sync`/`copy` — needed when both sides can change.
+- Rate limits/API quotas vary by provider (Google Drive has daily quota limits) — `--tpslimit` can help avoid bans.
+- Config file contains secrets in plaintext unless password-protected — protect it like an SSH key.
+- For very large numbers of files, `--fast-list` and `--checkers` tuning significantly affects speed.
 
-rclone tree remote:
+---
 
-rclone copy local remote -P
+## 10. Resources
 
-rclone sync local remote -P
-
-rclone check local remote
-
-rclone about remote:
-
-rclone bisync local remote
-
-rclone mount remote X:
-
-rclone delete remote:path
-
-rclone purge remote:path
-
-rclone mkdir remote:newfolder
-
-rclone copyto file remote:file
-
-rclone moveto file remote:file
-
-rclone lsf remote -R
-
-rclone size remote
-
-rclone config
-```
-
-## Tips
-
-- Prefer `copy` unless you specifically want the destination to exactly mirror the source.
-- Use `--dry-run` before running `sync`, `move`, `delete`, or `purge` on important data.
-- `bisync` is the right choice for keeping a local folder and a cloud folder in sync when both can change.
-- `copyto` and `moveto` are handy when you're working with individual files rather than entire directories.
-- Add `-P` to long-running transfers to get a live progress display.
+- Official docs: https://rclone.org/docs/
+- Provider list: https://rclone.org/overview/
+- Forum: https://forum.rclone.org/
+- GitHub: https://github.com/rclone/rclone
