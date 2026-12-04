@@ -1,4 +1,4 @@
-HTTP is Unidirectional And Stateless, half-duplex Protocol.
+HTTP is Unidirectional And Stateless, full-duplex Protocol.
 Most websites use this as it fulfills the need of most websites.
 Polling - process of sending requests repeatedly in fixed time interval.
 Short and Long Polling
