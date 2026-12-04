@@ -13,6 +13,7 @@
 	- LXC
 	- Proxmox VE
 - Discrete Topics - 
+	- Lossy and Lossless Compression
 	- Real time backend -
 		- Presence system
 		- Collaborative editing

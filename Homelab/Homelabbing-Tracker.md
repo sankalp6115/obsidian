@@ -17,15 +17,14 @@ Sample app to saving ideas quickly in a textbox.
 Gives random quotes. Thats all.
 #### AdGuardHome
 Adblocker self hosted
-#### Gotify
+#### Gotify  and Gotify Abstraction
 Notification system, monitoring, server status
-Normally installing it wont work, 
+Normally installing it wont work, or run a docker container
 Build the UI in pc, transfer to repo, and build the app then using go build command
 Gotta get the source and build it from there (easy)
-
+Abstraction is our custom solution, with async requests enabled using httpx.
 #### StreamDeck MacDeck
 Physical button feeling that controls your laptop while being easy to use and easy to extend.
-
 ### Docker
 Downtify
 Portainer
