@@ -36,4 +36,3 @@ Duplicati
 Actiona
 Espanso
 ASYAR + Ueli
-Input Leap

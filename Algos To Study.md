@@ -1771,3 +1771,93 @@ TSP(d, n)
 ```
 
 **Complexity**: Held-Karp takes **O(n^2 · 2^n)** time and O(n · 2^n) space, much better than O(n!) but still exponential.
+
+
+
+
+## **1. What are PRAM Algorithms?**
+
+**PRAM (Parallel Random Access Machine)** is a theoretical computational model used to design and analyse parallel algorithms.
+
+Unlike conventional algorithms, where a single processor executes instructions sequentially, PRAM algorithms use multiple processors to perform computations simultaneously, reducing execution time.
+
+## **2. PRAM Architecture**
+
+The PRAM model assumes:
+
+- Multiple processors operate simultaneously and synchronously.
+    
+- All processors have access to shared global memory.
+    
+- Each processor can perform a computation in unit time.
+    
+- Memory access takes constant time.
+    
+- Communication and synchronization overhead are ignored.
+    
+
+![](data:image/svg+xml;charset=utf-8,%3Csvg%20font-family%3D%22-apple-system-body%2C%20ui-sans-serif%2C%20-apple-system%2C%20system-ui%2C%20%26quot%3BSegoe%20UI%26quot%3B%2C%20Helvetica%2C%20%26quot%3BApple%20Color%20Emoji%26quot%3B%2C%20Arial%2C%20sans-serif%2C%20%26quot%3BSegoe%20UI%20Emoji%26quot%3B%2C%20%26quot%3BSegoe%20UI%20Symbol%26quot%3B%22%20font-weight%3D%22400%22%20data-d-component%3D%22svg%22%20fill%3D%22currentColor%22%20style%3D%22color%3Argb\(13%2C%2013%2C%2013\)%22%20viewBox%3D%220%200%20340%20258%22%20width%3D%22100%25%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Crect%20x%3D%224.25%22%20y%3D%228%22%20width%3D%2234%22%20height%3D%2227%22%20rx%3D%224%22%20fill%3D%22%2364748b%22%20fill-opacity%3D%220.12%22%20stroke%3D%22%2364748b%22%2F%3E%3Ctext%20x%3D%2221.25%22%20y%3D%2226%22%20font-size%3D%2212%22%20font-weight%3D%22bold%22%20text-anchor%3D%22middle%22%20fill%3D%22currentColor%22%3E2%3C%2Ftext%3E%3Crect%20x%3D%2246.75%22%20y%3D%228%22%20width%3D%2234%22%20height%3D%2227%22%20rx%3D%224%22%20fill%3D%22%2364748b%22%20fill-opacity%3D%220.12%22%20stroke%3D%22%2364748b%22%2F%3E%3Ctext%20x%3D%2263.75%22%20y%3D%2226%22%20font-size%3D%2212%22%20font-weight%3D%22bold%22%20text-anchor%3D%22middle%22%20fill%3D%22currentColor%22%3E4%3C%2Ftext%3E%3Crect%20x%3D%2289.25%22%20y%3D%228%22%20width%3D%2234%22%20height%3D%2227%22%20rx%3D%224%22%20fill%3D%22%2364748b%22%20fill-opacity%3D%220.12%22%20stroke%3D%22%2364748b%22%2F%3E%3Ctext%20x%3D%22106.25%22%20y%3D%2226%22%20font-size%3D%2212%22%20font-weight%3D%22bold%22%20text-anchor%3D%22middle%22%20fill%3D%22currentColor%22%3E6%3C%2Ftext%3E%3Crect%20x%3D%22131.75%22%20y%3D%228%22%20width%3D%2234%22%20height%3D%2227%22%20rx%3D%224%22%20fill%3D%22%2364748b%22%20fill-opacity%3D%220.12%22%20stroke%3D%22%2364748b%22%2F%3E%3Ctext%20x%3D%22148.75%22%20y%3D%2226%22%20font-size%3D%2212%22%20font-weight%3D%22bold%22%20text-anchor%3D%22middle%22%20fill%3D%22currentColor%22%3E8%3C%2Ftext%3E%3Crect%20x%3D%22174.25%22%20y%3D%228%22%20width%3D%2234%22%20height%3D%2227%22%20rx%3D%224%22%20fill%3D%22%2364748b%22%20fill-opacity%3D%220.12%22%20stroke%3D%22%2364748b%22%2F%3E%3Ctext%20x%3D%22191.25%22%20y%3D%2226%22%20font-size%3D%2212%22%20font-weight%3D%22bold%22%20text-anchor%3D%22middle%22%20fill%3D%22currentColor%22%3E10%3C%2Ftext%3E%3Crect%20x%3D%22216.75%22%20y%3D%228%22%20width%3D%2234%22%20height%3D%2227%22%20rx%3D%224%22%20fill%3D%22%2364748b%22%20fill-opacity%3D%220.12%22%20stroke%3D%22%2364748b%22%2F%3E%3Ctext%20x%3D%22233.75%22%20y%3D%2226%22%20font-size%3D%2212%22%20font-weight%3D%22bold%22%20text-anchor%3D%22middle%22%20fill%3D%22currentColor%22%3E12%3C%2Ftext%3E%3Crect%20x%3D%22259.25%22%20y%3D%228%22%20width%3D%2234%22%20height%3D%2227%22%20rx%3D%224%22%20fill%3D%22%2364748b%22%20fill-opacity%3D%220.12%22%20stroke%3D%22%2364748b%22%2F%3E%3Ctext%20x%3D%22276.25%22%20y%3D%2226%22%20font-size%3D%2212%22%20font-weight%3D%22bold%22%20text-anchor%3D%22middle%22%20fill%3D%22currentColor%22%3E14%3C%2Ftext%3E%3Crect%20x%3D%22301.75%22%20y%3D%228%22%20width%3D%2234%22%20height%3D%2227%22%20rx%3D%224%22%20fill%3D%22%2364748b%22%20fill-opacity%3D%220.12%22%20stroke%3D%22%2364748b%22%2F%3E%3Ctext%20x%3D%22318.75%22%20y%3D%2226%22%20font-size%3D%2212%22%20font-weight%3D%22bold%22%20text-anchor%3D%22middle%22%20fill%3D%22currentColor%22%3E16%3C%2Ftext%3E%3Cline%20x1%3D%2221.25%22%20y1%3D%2235%22%20x2%3D%2242.5%22%20y2%3D%2273%22%20stroke%3D%22%2394a3b8%22%20stroke-width%3D%221.3%22%2F%3E%3Cline%20x1%3D%2263.75%22%20y1%3D%2235%22%20x2%3D%2242.5%22%20y2%3D%2273%22%20stroke%3D%22%2394a3b8%22%20stroke-width%3D%221.3%22%2F%3E%3Crect%20x%3D%2225.5%22%20y%3D%2273%22%20width%3D%2234%22%20height%3D%2227%22%20rx%3D%224%22%20fill%3D%22%2364748b%22%20fill-opacity%3D%220.12%22%20stroke%3D%22%2364748b%22%2F%3E%3Ctext%20x%3D%2242.5%22%20y%3D%2291%22%20font-size%3D%2212%22%20font-weight%3D%22bold%22%20text-anchor%3D%22middle%22%20fill%3D%22currentColor%22%3E6%3C%2Ftext%3E%3Cline%20x1%3D%22106.25%22%20y1%3D%2235%22%20x2%3D%22127.5%22%20y2%3D%2273%22%20stroke%3D%22%2394a3b8%22%20stroke-width%3D%221.3%22%2F%3E%3Cline%20x1%3D%22148.75%22%20y1%3D%2235%22%20x2%3D%22127.5%22%20y2%3D%2273%22%20stroke%3D%22%2394a3b8%22%20stroke-width%3D%221.3%22%2F%3E%3Crect%20x%3D%22110.5%22%20y%3D%2273%22%20width%3D%2234%22%20height%3D%2227%22%20rx%3D%224%22%20fill%3D%22%2364748b%22%20fill-opacity%3D%220.12%22%20stroke%3D%22%2364748b%22%2F%3E%3Ctext%20x%3D%22127.5%22%20y%3D%2291%22%20font-size%3D%2212%22%20font-weight%3D%22bold%22%20text-anchor%3D%22middle%22%20fill%3D%22currentColor%22%3E14%3C%2Ftext%3E%3Cline%20x1%3D%22191.25%22%20y1%3D%2235%22%20x2%3D%22212.5%22%20y2%3D%2273%22%20stroke%3D%22%2394a3b8%22%20stroke-width%3D%221.3%22%2F%3E%3Cline%20x1%3D%22233.75%22%20y1%3D%2235%22%20x2%3D%22212.5%22%20y2%3D%2273%22%20stroke%3D%22%2394a3b8%22%20stroke-width%3D%221.3%22%2F%3E%3Crect%20x%3D%22195.5%22%20y%3D%2273%22%20width%3D%2234%22%20height%3D%2227%22%20rx%3D%224%22%20fill%3D%22%2364748b%22%20fill-opacity%3D%220.12%22%20stroke%3D%22%2364748b%22%2F%3E%3Ctext%20x%3D%22212.5%22%20y%3D%2291%22%20font-size%3D%2212%22%20font-weight%3D%22bold%22%20text-anchor%3D%22middle%22%20fill%3D%22currentColor%22%3E22%3C%2Ftext%3E%3Cline%20x1%3D%22276.25%22%20y1%3D%2235%22%20x2%3D%22297.5%22%20y2%3D%2273%22%20stroke%3D%22%2394a3b8%22%20stroke-width%3D%221.3%22%2F%3E%3Cline%20x1%3D%22318.75%22%20y1%3D%2235%22%20x2%3D%22297.5%22%20y2%3D%2273%22%20stroke%3D%22%2394a3b8%22%20stroke-width%3D%221.3%22%2F%3E%3Crect%20x%3D%22280.5%22%20y%3D%2273%22%20width%3D%2234%22%20height%3D%2227%22%20rx%3D%224%22%20fill%3D%22%2364748b%22%20fill-opacity%3D%220.12%22%20stroke%3D%22%2364748b%22%2F%3E%3Ctext%20x%3D%22297.5%22%20y%3D%2291%22%20font-size%3D%2212%22%20font-weight%3D%22bold%22%20text-anchor%3D%22middle%22%20fill%3D%22currentColor%22%3E30%3C%2Ftext%3E%3Cline%20x1%3D%2242.5%22%20y1%3D%22100%22%20x2%3D%2285%22%20y2%3D%22138%22%20stroke%3D%22%2394a3b8%22%20stroke-width%3D%221.3%22%2F%3E%3Cline%20x1%3D%22127.5%22%20y1%3D%22100%22%20x2%3D%2285%22%20y2%3D%22138%22%20stroke%3D%22%2394a3b8%22%20stroke-width%3D%221.3%22%2F%3E%3Crect%20x%3D%2268%22%20y%3D%22138%22%20width%3D%2234%22%20height%3D%2227%22%20rx%3D%224%22%20fill%3D%22%2364748b%22%20fill-opacity%3D%220.12%22%20stroke%3D%22%2364748b%22%2F%3E%3Ctext%20x%3D%2285%22%20y%3D%22156%22%20font-size%3D%2212%22%20font-weight%3D%22bold%22%20text-anchor%3D%22middle%22%20fill%3D%22currentColor%22%3E20%3C%2Ftext%3E%3Cline%20x1%3D%22212.5%22%20y1%3D%22100%22%20x2%3D%22255%22%20y2%3D%22138%22%20stroke%3D%22%2394a3b8%22%20stroke-width%3D%221.3%22%2F%3E%3Cline%20x1%3D%22297.5%22%20y1%3D%22100%22%20x2%3D%22255%22%20y2%3D%22138%22%20stroke%3D%22%2394a3b8%22%20stroke-width%3D%221.3%22%2F%3E%3Crect%20x%3D%22238%22%20y%3D%22138%22%20width%3D%2234%22%20height%3D%2227%22%20rx%3D%224%22%20fill%3D%22%2364748b%22%20fill-opacity%3D%220.12%22%20stroke%3D%22%2364748b%22%2F%3E%3Ctext%20x%3D%22255%22%20y%3D%22156%22%20font-size%3D%2212%22%20font-weight%3D%22bold%22%20text-anchor%3D%22middle%22%20fill%3D%22currentColor%22%3E52%3C%2Ftext%3E%3Cline%20x1%3D%2285%22%20y1%3D%22165%22%20x2%3D%22170%22%20y2%3D%22203%22%20stroke%3D%22%2394a3b8%22%20stroke-width%3D%221.3%22%2F%3E%3Cline%20x1%3D%22255%22%20y1%3D%22165%22%20x2%3D%22170%22%20y2%3D%22203%22%20stroke%3D%22%2394a3b8%22%20stroke-width%3D%221.3%22%2F%3E%3Crect%20x%3D%22153%22%20y%3D%22203%22%20width%3D%2234%22%20height%3D%2227%22%20rx%3D%224%22%20fill%3D%22%230d9488%22%20fill-opacity%3D%220.24%22%20stroke%3D%22%230d9488%22%2F%3E%3Ctext%20x%3D%22170%22%20y%3D%22221%22%20font-size%3D%2212%22%20font-weight%3D%22bold%22%20text-anchor%3D%22middle%22%20fill%3D%22currentColor%22%3E72%3C%2Ftext%3E%3Ctext%20x%3D%225%22%20y%3D%2253%22%20font-size%3D%2210%22%20fill%3D%22currentColor%22%3EStep%201%3A%204%20processors%3C%2Ftext%3E%3Ctext%20x%3D%225%22%20y%3D%22118%22%20font-size%3D%2210%22%20fill%3D%22currentColor%22%3EStep%202%3A%202%20processors%3C%2Ftext%3E%3Ctext%20x%3D%225%22%20y%3D%22183%22%20font-size%3D%2210%22%20fill%3D%22currentColor%22%3EStep%203%3A%201%20processor%3C%2Ftext%3E%3Ctext%20x%3D%22170%22%20y%3D%22248%22%20font-size%3D%2211%22%20text-anchor%3D%22middle%22%20fill%3D%22currentColor%22%3EFinal%20sum%20%3D%2072%3C%2Ftext%3E%3C%2Fsvg%3E)
+## **3. Types of PRAM Models**
+
+PRAM models are classified according to whether multiple processors can read or write to the same memory location simultaneously.
+
+|Model|Concurrent Read|Concurrent Write|
+|---|---|---|
+|EREW|No|No|
+|CREW|Yes|No|
+|ERCW|No|Yes|
+|CRCW|Yes|Yes|
+
+Here, **E = Exclusive** and **C = Concurrent**.
+
+In CRCW, simultaneous writes are resolved using policies such as priority-based writing, arbitrary processor selection, or requiring all processors to write the same value.
+
+## **4. Example: Parallel Array Summation**
+
+Suppose we want to calculate the sum of eight elements using PRAM.
+
+In each step, processors simultaneously add pairs of elements, reducing the number of remaining elements by half.
+
+|Approach|Time Complexity|
+|---|---|
+|Sequential summation|O(n)|
+|Parallel summation|O(log n)|
+
+The parallel algorithm requires only three computational rounds for eight elements.
+
+## **5. Performance Analysis**
+
+PRAM algorithms are analysed using the following parameters:
+
+|Parameter|Formula|
+|---|---|
+|Parallel time|\(T_p\)|
+|Number of processors|\(p\)|
+|Cost|\(p \times T_p\)|
+|Speedup|\(S=T_s/T_p\)|
+|Efficiency|\(E=S/p\)|
+
+Where \(T_s\) is the sequential execution time.
+
+An algorithm is **cost-optimal** if its parallel cost is asymptotically equal to the time complexity of the optimal sequential algorithm.
+
+## **6. Applications**
+
+- Parallel searching and sorting
+    
+- Matrix multiplication
+    
+- Prefix sum computation
+    
+- Graph algorithms
+    
+- Finding minimum and maximum elements
+    
+- Computational geometry
+    
+
+## **7. Limitations**
+
+PRAM is an idealized model. Real-world parallel systems face memory contention, synchronization overhead, communication latency and limited processor availability.
+
+**The primary purpose of PRAM is to study how efficiently a computational problem can be parallelized, independently of hardware limitations.**

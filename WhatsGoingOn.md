@@ -64,6 +64,7 @@
 ### Running
 - DBMS + PGSQL
 
+
 ### Discrete Topics Known
 - System Design -
 	- Idempotency

@@ -33,8 +33,12 @@ Uptime-Kuma
 
 ### Control Plane
 DeskFlow Software KVM - Controls other devices via macbook
+Input Leap + Input Leaf
 homelab command of linux
+#### Other Apps used
 
+### Networking
+Wifi Router setup to consume mobile hotspot internet and provide to devices
 ### More ideas
 [[Homelab Ideas to GO]]
 
